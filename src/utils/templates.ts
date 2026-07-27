@@ -33,6 +33,7 @@ export const moduleTemplates = {
   manifest: 'content/manifest.ts',
   components: 'content/components.ts',
   fullCompressedDump: 'content/database.compressed.mjs',
+  serverOnlyCompressedDump: 'content/database.server-only.compressed.mjs',
   fullRawDump: 'content/sql_dump.txt',
 }
 
@@ -79,6 +80,26 @@ export const fullDatabaseCompressedDumpTemplate = (manifest: Manifest) => ({
       // Ignore provate collections
       if (options.manifest.collections.find(c => c.name === key)?.private) {
         return ''
+      }
+      const compressedDump = await compress(JSON.stringify(dump))
+      result.push(`export const ${key} = "${compressedDump}"`)
+    }
+
+    return result.join('\n')
+  },
+  write: true,
+  options: {
+    manifest,
+  },
+})
+
+export const serverOnlyDatabaseCompressedDumpTemplate = (manifest: Manifest) => ({
+  filename: moduleTemplates.serverOnlyCompressedDump,
+  getContents: async ({ options }: { options: { manifest: Manifest } }) => {
+    const result = [] as string[]
+    for (const [key, dump] of Object.entries(options.manifest.dump)) {
+      if (!options.manifest.collections.find(c => c.name === key)?.serverOnly) {
+        continue
       }
       const compressedDump = await compress(JSON.stringify(dump))
       result.push(`export const ${key} = "${compressedDump}"`)

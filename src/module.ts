@@ -274,6 +274,7 @@ export default defineNuxtModule<ModuleOptions>({
         filter: template => [
           moduleTemplates.fullRawDump,
           moduleTemplates.fullCompressedDump,
+          moduleTemplates.serverOnlyCompressedDump,
           moduleTemplates.manifest,
           moduleTemplates.components,
         ].includes(template.filename),
