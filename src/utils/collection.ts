@@ -36,6 +36,7 @@ export function defineCollection<T>(collection: Collection<T>): DefinedCollectio
     extendedSchema: extendedSchema,
     fields: getCollectionFieldsTypes(extendedSchema),
     indexes: collection.indexes,
+    serverOnly: collection.serverOnly,
   }
 }
 
@@ -67,6 +68,7 @@ export function resolveCollection(name: string, collection: DefinedCollection): 
     type: collection.type || 'page',
     tableName: getTableName(name),
     private: name === 'info',
+    serverOnly: collection.serverOnly === true,
   }
 }
 

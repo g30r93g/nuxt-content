@@ -69,6 +69,13 @@ export interface PageCollection<T> {
   source?: string | CollectionSource | CollectionSource[] | ResolvedCustomCollectionSource
   schema?: ContentStandardSchemaV1<T>
   indexes?: CollectionIndex[]
+  /**
+   * Keep the collection database on the server.
+   * The collection's SQL dump is neither prerendered nor downloadable, and browser queries
+   * go through the server query endpoint instead of the client-side WASM database.
+   * @default false
+   */
+  serverOnly?: boolean
 }
 
 export interface DataCollection<T> {
@@ -76,6 +83,13 @@ export interface DataCollection<T> {
   source?: string | CollectionSource | CollectionSource[] | ResolvedCustomCollectionSource
   schema: ContentStandardSchemaV1<T>
   indexes?: CollectionIndex[]
+  /**
+   * Keep the collection database on the server.
+   * The collection's SQL dump is neither prerendered nor downloadable, and browser queries
+   * go through the server query endpoint instead of the client-side WASM database.
+   * @default false
+   */
+  serverOnly?: boolean
 }
 
 export type Collection<T> = PageCollection<T> | DataCollection<T>
@@ -87,6 +101,7 @@ export interface DefinedCollection {
   extendedSchema: Draft07
   fields: Record<string, 'string' | 'number' | 'boolean' | 'date' | 'json'>
   indexes?: CollectionIndex[]
+  serverOnly?: boolean
 }
 
 export interface ResolvedCollection extends DefinedCollection {
@@ -97,6 +112,12 @@ export interface ResolvedCollection extends DefinedCollection {
    * Private collections will not be available in the runtime.
    */
   private: boolean
+  /**
+   * Whether the collection database is only available on the server.
+   * Server-only collections have no client-side database, their dump is not exposed
+   * and all queries are executed through the server query endpoint.
+   */
+  serverOnly: boolean
 }
 
 export interface CollectionInfo {
