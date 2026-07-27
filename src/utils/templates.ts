@@ -193,6 +193,8 @@ export const manifestTemplate = (manifest: Manifest) => ({
         2,
       )}`,
       '',
+      `export const serverOnlyCollections = ${JSON.stringify(manifest.collections.filter(c => c.serverOnly).map(c => c.name))}`,
+      '',
       'export default ' + JSON.stringify(collectionsMeta, null, 2),
     ].join('\n')
   },

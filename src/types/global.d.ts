@@ -11,8 +11,9 @@ declare module '#content/manifest' {
   const checksums: Record<string, string>
   const checksumsStructure: Record<string, string>
   const tables: Record<string, string>
+  const serverOnlyCollections: string[]
 
-  export { manifest as default, checksums, checksumsStructure, tables }
+  export { manifest as default, checksums, checksumsStructure, tables, serverOnlyCollections }
 }
 
 declare module '#content/components' {

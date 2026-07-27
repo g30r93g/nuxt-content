@@ -182,7 +182,7 @@ export default defineNuxtModule<ModuleOptions>({
     }
 
     manifest.collections.forEach((collection) => {
-      if (!collection.private) {
+      if (!collection.private && !collection.serverOnly) {
         const key = `/__nuxt_content/${collection.name}/sql_dump.txt`
         nuxt.options.routeRules![key] = { ...nuxt.options.routeRules![key], prerender: true }
       }
@@ -207,6 +207,14 @@ export default defineNuxtModule<ModuleOptions>({
           route: `/__nuxt_content/${collection.name}/query`,
           handler: resolver.resolve('./runtime/api/query.post'),
         })
+
+        // Server-only collections do not expose their database dump
+        if (collection.serverOnly) {
+          config.handlers!.push({
+            route: `/__nuxt_content/${collection.name}/sql_dump.txt`,
+            handler: resolver.resolve('./runtime/api/dump-not-found'),
+          })
+        }
       })
 
       // Handle HMR changes
