@@ -5,7 +5,7 @@ import { decompressSQLDump } from './dump'
 import { fetchDatabase } from './api'
 import { refineContentFields } from './collection'
 import type { DatabaseAdapter, RuntimeConfig } from '@nuxt/content'
-import { tables, checksums, checksumsStructure } from '#content/manifest'
+import { tables, checksums, checksumsStructure, serverOnlyCollections } from '#content/manifest'
 import adapter from '#content/adapter'
 import localAdapter from '#content/local-adapter'
 
@@ -196,6 +196,16 @@ async function waitUntilDatabaseIsReady(db: DatabaseAdapter, collection: string)
 }
 
 async function loadDatabaseDump(event: H3Event, collection: string): Promise<string> {
+  // Server-only collections do not expose their dump on a route, load the bundled dump instead
+  if (serverOnlyCollections.includes(collection)) {
+    return await import('#content/dump')
+      .then(m => (m as unknown as Record<string, string>)[collection] || '')
+      .catch((e) => {
+        console.error('Failed to load compressed dump', e)
+        return ''
+      })
+  }
+
   return await fetchDatabase(event, collection)
     .catch((e) => {
       console.error('Failed to fetch compressed dump', e)

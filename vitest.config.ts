@@ -11,6 +11,9 @@ export default defineVitestConfig({
     environment: 'nuxt',
     alias: {
       '#content/manifest': resolve('./test/mock/content-manifest.ts'),
+      '#content/dump': resolve('./test/mock/content-dump.ts'),
+      '#content/adapter': resolve('./test/mock/database-adapter.ts'),
+      '#content/local-adapter': resolve('./test/mock/database-adapter.ts'),
     },
     include: ['test/**/*.test.ts'],
     exclude: [
