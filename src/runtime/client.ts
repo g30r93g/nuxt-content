@@ -6,6 +6,7 @@ import type { GenerateSearchSectionsOptions, SearchCollectionOptions, SearchResu
 import { generateSearchSections, buildFTSIndex, queryFTS, resetFTSIndex } from './internal/search'
 import { fetchQuery } from './internal/api'
 import type { Collections, PageCollections, CollectionQueryBuilder, SurroundOptions, SQLOperator, QueryGroupFunction, ContentNavigationItem, DatabaseAdapter } from '@nuxt/content'
+import { serverOnlyCollections } from '#content/manifest'
 import { ref, toValue, watch, tryUseNuxtApp } from '#imports'
 import type { MaybeRefOrGetter } from 'vue'
 
@@ -65,6 +66,12 @@ export function useSearchCollection<T extends keyof PageCollections>(
     const collections = resolveCollections()
     if (!collections.length) return initPromise ?? (db ? Promise.resolve(db) : Promise.reject(new Error('No collections to search')))
 
+    const serverOnlyTargets = collections.filter(collection => serverOnlyCollections.includes(collection))
+    if (serverOnlyTargets.length) {
+      status.value = 'error'
+      throw new Error(`Cannot search server-only collection(s) ${serverOnlyTargets.map(collection => `"${collection}"`).join(', ')}: their database is not available in the browser. Use \`queryCollectionSearchSections()\` instead.`)
+    }
+
     const hasRemovedCollections = indexedFor.some(c => !collections.includes(c))
     const newCollections = collections.filter(c => !indexedFor.includes(c))
 
@@ -112,7 +119,7 @@ export function useSearchCollection<T extends keyof PageCollections>(
 }
 
 async function executeContentQuery<T extends keyof Collections, Result = Collections[T]>(event: H3Event | undefined, collection: T, sql: string) {
-  if (import.meta.client && window.WebAssembly) {
+  if (import.meta.client && window.WebAssembly && !serverOnlyCollections.includes(String(collection))) {
     return queryContentSqlClientWasm<T, Result>(collection, sql) as Promise<Result[]>
   }
   else {
