@@ -1,0 +1,7 @@
+{
+  "name": "nuxt-content-test-server-only",
+  "private": true,
+  "scripts": {
+    "dev": "nuxi dev"
+  }
+}

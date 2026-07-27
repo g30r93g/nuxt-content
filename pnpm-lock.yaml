@@ -396,6 +396,8 @@ importers:
 
   test/fixtures/multi-collection-hmr: {}
 
+  test/fixtures/server-only: {}
+
 packages:
 
   '@ai-sdk/gateway@3.0.115':
